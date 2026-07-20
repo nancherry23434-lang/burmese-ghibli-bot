@@ -20,7 +20,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run bot
-rurun: run bot.py
-  env:
-    BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-    HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python bot.py
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
