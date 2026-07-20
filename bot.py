@@ -1,5 +1,5 @@
 import os
-import google.generativeai as genai
+from openai import OpenAI
 from telegram import Update
 from telegram.ext import (
     Application,
@@ -10,41 +10,76 @@ from telegram.ext import (
 )
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+HF_TOKEN = os.getenv("HF_TOKEN")
 
-
-
-
-genai.configure(api_key=GEMINI_API_KEY)
-model = genai.GenerativeModel("gemini-2.0-flash")
+client = OpenAI(
+    base_url="https://router.huggingface.co/v1",
+    api_key=HF_TOKEN,
+)
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "🤖 မင်္ဂလာပါ!\n\nစာပို့လိုက်ရုံနဲ့ AI က TikTok script နဲ့ prompt ရေးပေးပါမယ်။"
+        "🤖 မင်္ဂလာပါ!\n\n"
+        "စာတစ်ကြောင်းပို့လိုက်ရုံနဲ့\n\n"
+        "💡 Idea\n"
+        "🎬 TikTok Script\n"
+        "🎙 Voiceover\n"
+        "🖼 Image Prompt\n"
+        "🎥 Video Prompt\n"
+        "📝 Caption\n"
+        "#️⃣ Hashtags\n\n"
+        "အကုန်ထုတ်ပေးပါမယ်။"
     )
 
 async def ai_reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_text = update.message.text
 
-    response = model.generate_content(
-        f"""
-ရေးပေးပါ။
-အကြောင်းအရာ - {user_text}
+    prompt = f"""
+You are a professional TikTok content creator.
 
-ထုတ်ပေးရန်
-1. TikTok Script (မြန်မာ)
-2. Voiceover
-3. English Image Prompt
-4. TikTok Caption
-5. Hashtags ၅ ခု
+Topic:
+{user_text}
+
+Return ONLY in this format:
+
+💡 Viral Idea
+
+🎬 TikTok Script
+
+🎙 Voiceover (Myanmar)
+
+🖼 English Image Prompt
+
+🎥 English Video Prompt
+
+📝 TikTok Caption
+
+#️⃣ 5 Viral Hashtags
 """
-    )
 
-    await update.message.reply_text(response.text)
+    try:
+        response = client.chat.completions.create(
+            model="openai/gpt-oss-120b:fastest",
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            max_tokens=1200,
+        )
+
+        answer = response.choices[0].message.content
+
+        await update.message.reply_text(answer)
+
+    except Exception as e:
+        await update.message.reply_text(f"❌ Error:\n{e}")
 
 app = Application.builder().token(BOT_TOKEN).build()
 
 app.add_handler(CommandHandler("start", start))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, ai_reply))
 
+print("✅ Bot Started...")
 app.run_polling()
