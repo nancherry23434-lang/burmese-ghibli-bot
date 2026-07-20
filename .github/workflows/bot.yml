@@ -19,7 +19,7 @@ jobs:
       - name: Install packages
         run: pip install -r requirements.txt
 
-            - name: Run bot
+      - name: Run bot
         run: python bot.py
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
